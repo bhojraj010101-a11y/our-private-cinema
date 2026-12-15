@@ -12,11 +12,31 @@ main{width:min(900px,92%);margin:auto}.card{background:#ffffff0c;border:1px soli
 input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #d8b7e6}input{width:100%;margin:7px 0;background:#fff;color:#251333}button{background:#ed8dc9;color:#2b1237;border:0;font-weight:bold;cursor:pointer;margin:5px 0}button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:not-allowed}
 iframe{width:100%;border:0;border-radius:12px}.note{font-size:13px;line-height:1.6}#chatLog{height:220px;overflow:auto;background:#160d29;border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-row{display:flex;gap:8px;align-items:center}.chat-row input{flex:1;min-width:0}.chat-row button{flex-shrink:0}.status{padding:10px;border-radius:10px;background:#ffffff12;line-height:1.5}.hidden{display:none!important}footer{text-align:center;padding:25px;color:#d8c8e4}
 #presenceStatus{font-size:14px;margin:8px 0;color:#f6d9ee}.online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#55e69a;margin-right:7px}.offline-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#aaa;margin-right:7px}
-#movie{position:relative;margin-top:15px;min-height:80px;border-radius:14px;overflow:hidden;background:#080510}#ytPlayer{width:100%;min-height:80px}#ytPlayer iframe{display:block;width:100%;max-width:100%}
+#movie{position:relative;margin-top:15px;min-height:80px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#080510}#ytPlayer{position:absolute;inset:0;width:100%;height:100%;min-height:0}#ytPlayer iframe{display:block;width:100%;height:100%;max-width:100%}
 .movie-tools{position:absolute;z-index:5;top:10px;right:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:95%}.tool-btn{font-size:12px;padding:8px 10px;margin:0;background:#251333ed;color:#fff;border:1px solid #ffffff55;backdrop-filter:blur(8px)}.mode-label{font-size:11px;color:#fff;background:#251333ed;padding:7px 9px;border-radius:9px;border:1px solid #ffffff55;display:flex;align-items:center;gap:5px}.mode-label input{width:auto;margin:0;accent-color:#ed8dc9}
 #typingBadge{position:absolute;z-index:5;left:10px;bottom:12px;background:#251333ed;border:1px solid #ffffff55;border-radius:20px;padding:8px 12px;font-size:12px;max-width:80%;pointer-events:none}#messageToast{position:absolute;z-index:7;left:50%;top:55px;transform:translateX(-50%);width:min(88%,420px);padding:11px 14px;background:#f6bce2;color:#2b1237;border-radius:12px;box-shadow:0 8px 25px #0008;font-size:13px;font-weight:bold;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 #movieChatPanel{position:absolute;z-index:8;right:10px;top:52px;width:min(340px,calc(100% - 20px));max-height:330px;background:#21112feF;border:1px solid #ffffff66;border-radius:14px;padding:12px;box-shadow:0 10px 30px #0009;display:flex;flex-direction:column;gap:6px}#movieChatPanel h3{margin:0 0 4px;color:#ffc2e1;font-size:15px}#movieChatLog{height:165px;overflow:auto;background:#120a1e;border-radius:9px;padding:9px;font-size:13px;overflow-wrap:anywhere}#movieChatPanel .chat-row{gap:5px}#movieChatPanel input{font-size:13px;padding:9px;margin:0;min-width:0}#movieChatPanel button{font-size:12px;padding:9px;margin:0}#movieChatPanel .close-chat{align-self:flex-end;padding:4px 8px}#movieChatPanel .movie-chat-entry{margin:0 0 7px;line-height:1.4}
-@media(max-width:520px){.card{padding:16px}.movie-tools{top:6px;right:6px}.tool-btn{font-size:11px;padding:7px}.mode-label{font-size:10px;padding:6px}#movieChatPanel{top:48px} }
+#movie:fullscreen,#movie:-webkit-full-screen{
+  width:100vw;height:100vh;height:100dvh;max-width:none;min-height:0;
+  margin:0;border-radius:0;background:#000;overflow:hidden;
+}
+#movie:fullscreen #ytPlayer,#movie:-webkit-full-screen #ytPlayer{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;
+}
+#movie:fullscreen #ytPlayer iframe,#movie:-webkit-full-screen #ytPlayer iframe{
+  display:block;width:100%!important;height:100%!important;max-width:none!important;
+}
+#movie:fullscreen .movie-tools,#movie:-webkit-full-screen .movie-tools{top:14px;right:14px}
+#movie:fullscreen #typingBadge,#movie:-webkit-full-screen #typingBadge{left:18px;bottom:18px}
+#movie:fullscreen #messageToast,#movie:-webkit-full-screen #messageToast{top:70px}
+#movie:fullscreen #movieChatPanel,#movie:-webkit-full-screen #movieChatPanel{
+  top:65px;right:16px;max-height:min(55vh,430px);
+}
+@media(max-width:520px){
+  .card{padding:16px}.movie-tools{top:6px;right:6px}.tool-btn{font-size:11px;padding:7px}.mode-label{font-size:10px;padding:6px}#movieChatPanel{top:48px}
+  #movie:fullscreen .movie-tools,#movie:-webkit-full-screen .movie-tools{top:10px;right:10px}
+  #movie:fullscreen #movieChatPanel,#movie:-webkit-full-screen #movieChatPanel{top:58px;right:10px}
+}
 </style>
 </head>
 <body>
@@ -31,6 +51,7 @@ iframe{width:100%;border:0;border-radius:12px}.note{font-size:13px;line-height:1
         <div id="ytPlayer"></div>
         <div class="movie-tools">
           <label class="mode-label"><input type="checkbox" id="cinemaModeToggle"> Cinema Mode</label>
+          <button class="tool-btn" id="movieFullscreenBtn" type="button">⛶ Full Screen</button>
           <button class="tool-btn" id="movieChatToggle" type="button">💬 Chat</button>
         </div>
         <div id="typingBadge" class="hidden" aria-live="polite">⌨️ They are typing…</div>
@@ -89,7 +110,7 @@ function clearListeners(){[stopChatListener,stopPlaybackListener,stopPresenceLis
 $("loginBtn").addEventListener("click",async()=>{try{showStatus("Opening Google sign-in…");await signInWithPopup(auth,provider);}catch(error){showStatus("Login error: "+error.message);}});
 $("signOutBtn").addEventListener("click",async()=>{try{await stopTyping();await signOut(auth);}catch(error){alert("Sign-out error: "+error.message);}});
 onAuthStateChanged(auth,async user=>{
-  clearListeners();currentUser=user;knownMessageKeys=new Set();firstMessageSnapshot=true;$ ("chatLog").textContent="Welcome to your little cinema 💜";$("movieChatLog").textContent="Welcome to your little cinema 💜";
+  clearListeners();currentUser=user;knownMessageKeys=new Set();firstMessageSnapshot=true;$("chatLog").textContent="Welcome to your little cinema 💜";$("movieChatLog").textContent="Welcome to your little cinema 💜";
   if(!user){setLoggedIn(false);$("presenceStatus").textContent="";showStatus("Please sign in with Google.");return;}
   const email=(user.email||"").toLowerCase();if(!ALLOWED_EMAILS.includes(email)){await signOut(auth);setLoggedIn(false);showStatus("This Google account is not on the allowed list.");return;}
   setLoggedIn(true);$("welcome").textContent="Signed in as "+user.email+" 💜";
@@ -103,14 +124,43 @@ onAuthStateChanged(auth,async user=>{
 });
 $("sendBtn").addEventListener("click",()=>sendMessageFrom("message"));$("movieSendBtn").addEventListener("click",()=>sendMessageFrom("movieMessage"));attachTyping("message");attachTyping("movieMessage");
 $("clearChatBtn").addEventListener("click",async()=>{if(!currentUser){alert("Please sign in first.");return;}if(!confirm("Delete all chat messages for both of you?"))return;try{await remove(messagesRef);}catch(error){alert("Could not clear chat: "+error.message);}});
-$("movieChatToggle").addEventListener("click",()=>{$("movieChatPanel").classList.toggle("hidden");if(!$ ("movieChatPanel").classList.contains("hidden"))$("movieMessage").focus();});$("closeMovieChat").addEventListener("click",()=>$("movieChatPanel").classList.add("hidden"));
+$("movieChatToggle").addEventListener("click",()=>{$("movieChatPanel").classList.toggle("hidden");if(!$("movieChatPanel").classList.contains("hidden"))$("movieMessage").focus();});$("closeMovieChat").addEventListener("click",()=>$("movieChatPanel").classList.add("hidden"));
+
+const movieElement = $("movie");
+const fullscreenButton = $("movieFullscreenBtn");
+function updateFullscreenButton(){
+  const active = document.fullscreenElement === movieElement || document.webkitFullscreenElement === movieElement;
+  fullscreenButton.textContent = active ? "⤢ Exit Full Screen" : "⛶ Full Screen";
+}
+async function enterMovieFullscreen(){
+  try{
+    if(document.fullscreenElement || document.webkitFullscreenElement){
+      if(document.exitFullscreen) await document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    if(movieElement.requestFullscreen) await movieElement.requestFullscreen();
+    else if(movieElement.webkitRequestFullscreen) movieElement.webkitRequestFullscreen();
+    else alert("Custom full screen is not supported by this browser. Please use a supported, updated browser.");
+  }catch(error){
+    console.error("Could not enter movie fullscreen:",error);
+    alert("Full screen start nahi hua. Browser ki fullscreen permission allow karke dobara try karo.");
+  }
+}
+fullscreenButton.addEventListener("click",()=>{
+  const active = document.fullscreenElement === movieElement || document.webkitFullscreenElement === movieElement;
+  if(active){
+    if(document.exitFullscreen) document.exitFullscreen().catch(error=>console.warn(error));
+    else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }else enterMovieFullscreen();
+});
+document.addEventListener("fullscreenchange",updateFullscreenButton);
+document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
 window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(latestPlayback?.videoId)applyPlayback(latestPlayback);};const ytScript=document.createElement("script");ytScript.src="https://www.youtube.com/iframe_api";document.head.appendChild(ytScript);
 function createPlayer(videoId){if(!ytReady||!window.YT?.Player)return;currentVideoId=videoId;const target=$("ytPlayer");if(player&&player.destroy){try{player.destroy();}catch{}}target.innerHTML="";player=new YT.Player("ytPlayer",{width:"100%",height:"390",videoId,playerVars:{playsinline:1},events:{onReady:()=>{if(latestPlayback)applyPlayback(latestPlayback);},onStateChange:event=>{if(applyingRemote||!currentUser)return;let state="paused";if(event.data===YT.PlayerState.PLAYING)state="playing";else if(event.data===YT.PlayerState.ENDED)state="ended";else if(event.data!==YT.PlayerState.PAUSED)return;publishPlayback(state);},onError:()=>showStatus("YouTube could not play this video. Try another embeddable video.")}});}
-$("openMovieBtn").addEventListener("click",async()=>{if(!currentUser){alert("Pehle Google se login karo.");return;}const videoId=getYouTubeId($("videoUrl").value.trim());if(!videoId){alert("Please enter a valid YouTube video link.");return;}const data={videoId,currentTime:0,state:"paused",updatedBy:currentUser.uid,updatedAt:Date.now()};try{latestPlayback=data;applyPlayback(data);await set(playbackRef,data);showStatus("Movie link share ho gaya!");}catch(error){alert("Movie link share nahi hua: "+error.message);}});
-function applyPlayback(data){if(!ytReady||!window.YT?.Player||!data?.videoId)return;if(!player||currentVideoId!==data.videoId){latestPlayback=data;createPlayer(data.videoId);return;}if(player.getPlayerState&&player.getPlayerState()>=-1){applyingRemote=true;const target=Number(data.currentTime)||0,actual=player.getCurrentTime?player.getCurrentTime():0;if(Math.abs(actual-target)>2)player.seekTo(target,true);if(data.state==="playing")player.playVideo();else if(data.state==="paused"||data.state==="ended")player.pauseVideo();setTimeout(()=>{applyingRemote=false;},900);}}
-async function publishPlayback(state){if(!currentUser||!player||!currentVideoId||applyingRemote)return;try{await set(playbackRef,{videoId:currentVideoId,currentTime:player.getCurrentTime?player.getCurrentTime():0,state,updatedBy:currentUser.uid,updatedAt:Date.now()});}catch(error){showStatus("Could not sync playback: "+error.message);}}
-function startPositionSync(){if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(()=>{if(!currentUser||!player||applyingRemote||!window.YT)return;if(player.getPlayerState?.()===YT.PlayerState.PLAYING)publishPlayback("playing");},4000);}
-$("callBtn").addEventListener("click",()=>window.open("https://meet.jit.si/OurPrivateCinemaRoom2026","_blank","noopener"));
-</script>
-</body>
-</html>
+$("openMovieBtn").addEventListener("click", async () => {
+  if (!currentUser) {
+    alert("Pehle Google se login karo.");
+    return;
+  }
+
+  const videoId = getYouTubeId
