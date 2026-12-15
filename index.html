@@ -110,7 +110,7 @@ function clearListeners(){[stopChatListener,stopPlaybackListener,stopPresenceLis
 $("loginBtn").addEventListener("click",async()=>{try{showStatus("Opening Google sign-in…");await signInWithPopup(auth,provider);}catch(error){showStatus("Login error: "+error.message);}});
 $("signOutBtn").addEventListener("click",async()=>{try{await stopTyping();await signOut(auth);}catch(error){alert("Sign-out error: "+error.message);}});
 onAuthStateChanged(auth,async user=>{
-  clearListeners();currentUser=user;knownMessageKeys=new Set();firstMessageSnapshot=true;$ ("chatLog").textContent="Welcome to your little cinema 💜";$("movieChatLog").textContent="Welcome to your little cinema 💜";
+  clearListeners();currentUser=user;knownMessageKeys=new Set();firstMessageSnapshot=true;$("chatLog").textContent="Welcome to your little cinema 💜";$("movieChatLog").textContent="Welcome to your little cinema 💜";
   if(!user){setLoggedIn(false);$("presenceStatus").textContent="";showStatus("Please sign in with Google.");return;}
   const email=(user.email||"").toLowerCase();if(!ALLOWED_EMAILS.includes(email)){await signOut(auth);setLoggedIn(false);showStatus("This Google account is not on the allowed list.");return;}
   setLoggedIn(true);$("welcome").textContent="Signed in as "+user.email+" 💜";
@@ -124,7 +124,7 @@ onAuthStateChanged(auth,async user=>{
 });
 $("sendBtn").addEventListener("click",()=>sendMessageFrom("message"));$("movieSendBtn").addEventListener("click",()=>sendMessageFrom("movieMessage"));attachTyping("message");attachTyping("movieMessage");
 $("clearChatBtn").addEventListener("click",async()=>{if(!currentUser){alert("Please sign in first.");return;}if(!confirm("Delete all chat messages for both of you?"))return;try{await remove(messagesRef);}catch(error){alert("Could not clear chat: "+error.message);}});
-$("movieChatToggle").addEventListener("click",()=>{$("movieChatPanel").classList.toggle("hidden");if(!$ ("movieChatPanel").classList.contains("hidden"))$("movieMessage").focus();});$("closeMovieChat").addEventListener("click",()=>$("movieChatPanel").classList.add("hidden"));
+$("movieChatToggle").addEventListener("click",()=>{$("movieChatPanel").classList.toggle("hidden");if(!$("movieChatPanel").classList.contains("hidden"))$("movieMessage").focus();});$("closeMovieChat").addEventListener("click",()=>$("movieChatPanel").classList.add("hidden"));
 
 const movieElement = $("movie");
 const fullscreenButton = $("movieFullscreenBtn");
@@ -157,4 +157,10 @@ document.addEventListener("fullscreenchange",updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
 window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(latestPlayback?.videoId)applyPlayback(latestPlayback);};const ytScript=document.createElement("script");ytScript.src="https://www.youtube.com/iframe_api";document.head.appendChild(ytScript);
 function createPlayer(videoId){if(!ytReady||!window.YT?.Player)return;currentVideoId=videoId;const target=$("ytPlayer");if(player&&player.destroy){try{player.destroy();}catch{}}target.innerHTML="";player=new YT.Player("ytPlayer",{width:"100%",height:"390",videoId,playerVars:{playsinline:1},events:{onReady:()=>{if(latestPlayback)applyPlayback(latestPlayback);},onStateChange:event=>{if(applyingRemote||!currentUser)return;let state="paused";if(event.data===YT.PlayerState.PLAYING)state="playing";else if(event.data===YT.PlayerState.ENDED)state="ended";else if(event.data!==YT.PlayerState.PAUSED)return;publishPlayback(state);},onError:()=>showStatus("YouTube could not play this video. Try another embeddable video.")}});}
-$("openMovieBtn").addEventListener("click",async()=>{if(!currentUser){alert("Pehle Google se login karo.");return;}const videoId=getYouTubeId($("videoUrl").value.trim(
+$("openMovieBtn").addEventListener("click", async () => {
+  if (!currentUser) {
+    alert("Pehle Google se login karo.");
+    return;
+  }
+
+  const videoId = getYouTubeId
